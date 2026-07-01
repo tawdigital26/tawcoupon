@@ -1,0 +1,41 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ═══════════════════════════════════════════
+    // HELPER FUNCTIONS
+    // ═══════════════════════════════════════════
+
+    // Check if the user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user is an admin
+    function isAdmin() {
+      return isAuth() &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ═══════════════════════════════════════════
+    // COUPON IMAGES
+    // Coupons are stored under: coupons/{saleId}/{couponCode}.png
+    // ═══════════════════════════════════════════
+    match /coupons/{saleId}/{fileName} {
+      // Allow read access to anyone (for downloading coupons)
+      allow read: if true;
+
+      // Only authenticated users can upload coupon images
+      allow write: if isAuth() &&
+        request.resource.contentType.matches('image/.*') &&
+        request.resource.size < 5 * 1024 * 1024; // 5MB max
+    }
+
+    // ═══════════════════════════════════════════
+    // DEFAULT DENY
+    // ═══════════════════════════════════════════
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

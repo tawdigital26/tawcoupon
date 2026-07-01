@@ -1,0 +1,510 @@
+/* ============================================================
+   responsive.css
+   THE AGRI WORLD - Mobile & Tablet Responsive Styles
+   ============================================================ */
+
+/* ════════════════════════════════════════════════════════════
+   TABLET (max-width: 1024px)
+   ════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  :root {
+    --header-h: 58px;
+  }
+
+  .page {
+    padding: 16px 20px 32px;
+  }
+
+  .stats,
+  .coupon-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card-grid-2,
+  .dashboard-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   MOBILE (max-width: 768px)
+   ════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :root {
+    --header-h: 52px;
+    --nav-h: 48px;
+    --radius: 12px;
+  }
+
+  /* Header */
+  header {
+    padding: 0 14px;
+    height: var(--header-h);
+  }
+
+  header .brand {
+    font-size: var(--text-sm);
+  }
+
+  header .brand::before {
+    font-size: 18px;
+  }
+
+  header .user-info {
+    gap: 8px;
+  }
+
+  header .user-info span:first-child {
+    display: none;
+  }
+
+  .role-badge {
+    padding: 3px 8px;
+    font-size: 9px;
+  }
+
+  .logout-btn {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .theme-toggle {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  /* Navigation */
+  nav {
+    padding: 6px 10px;
+    gap: 2px;
+    top: var(--header-h);
+  }
+
+  nav button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  nav button.active::after {
+    height: 2px;
+    left: 10%;
+    right: 10%;
+  }
+
+  /* Pages */
+  .page {
+    padding: 12px 12px 24px;
+  }
+
+  .page > h2 {
+    font-size: var(--text-lg);
+    margin-bottom: 14px;
+  }
+
+  .page > h2::before {
+    height: 22px;
+  }
+
+  /* Cards */
+  .card {
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: var(--text-sm);
+  }
+
+  /* Stats */
+  .stats,
+  .coupon-summary {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat,
+  .coupon-summary-item {
+    padding: 14px;
+  }
+
+  .stat .num,
+  .coupon-summary-num {
+    font-size: var(--text-xl);
+  }
+
+  .stat .lbl,
+  .coupon-summary-lbl {
+    font-size: 9px;
+  }
+
+  /* Form grid */
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 16px;
+    font-size: var(--text-xs);
+  }
+
+  .btn.lg {
+    padding: 12px 24px;
+    font-size: var(--text-sm);
+  }
+
+  /* Tables */
+  .tbl-wrap {
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+  }
+
+  th {
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+
+  td {
+    padding: 8px 10px;
+  }
+
+  /* Modals */
+  .modal {
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    margin: 10px;
+  }
+
+  .modal h3 {
+    font-size: var(--text-md);
+  }
+
+  .modal-btns {
+    flex-direction: column-reverse;
+  }
+
+  .modal-btns .btn {
+    width: 100%;
+  }
+
+  /* Coupon filter bar */
+  .coupon-filter-bar {
+    padding: 12px;
+  }
+
+  .coupon-filter-bar .field {
+    min-width: 100%;
+  }
+
+  .coupon-filter-btns {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .coupon-filter-btns .btn {
+    flex: 1;
+  }
+
+  /* Chart box */
+  #coupon-chart-box, #emp-coupon-chart-box {
+    height: 220px;
+    padding: 10px;
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Login */
+  #login-screen {
+    padding: 12px;
+  }
+
+  .login-card {
+    padding: 24px 20px;
+    border-radius: var(--radius-sm);
+  }
+
+  .login-logo h1 {
+    font-size: var(--text-lg);
+  }
+
+  .login-card .login-header .brand-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 28px;
+  }
+
+  /* Toast */
+  .toast-container {
+    top: 64px;
+    right: 10px;
+    left: 10px;
+  }
+
+  .toast {
+    min-width: unset;
+    max-width: unset;
+  }
+
+  /* Pagination */
+  .pagination button {
+    min-width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  /* Toolbar */
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    width: 100%;
+  }
+
+  .search-input-wrap input {
+    width: 100%;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    width: 100%;
+  }
+
+  .filter-actions {
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  /* KPI */
+  .kpi-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Overview */
+  .overview-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Dashboard grids */
+  .dashboard-grid-3,
+  .dashboard-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Employee quick stats */
+  .emp-quick-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .emp-stat-mini {
+    padding: 10px;
+  }
+
+  .emp-stat-mini .num {
+    font-size: var(--text-lg);
+  }
+
+  /* Activity feed */
+  .activity-item {
+    gap: 10px;
+  }
+
+  /* Access checklist */
+  .access-checklist {
+    grid-template-columns: 1fr;
+  }
+
+  /* Action rows */
+  .act-row {
+    flex-direction: column;
+  }
+
+  .act-row .btn,
+  .act-row .btn-wa {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   SMALL MOBILE (max-width: 480px)
+   ════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  header .brand div div {
+    display: none;
+  }
+
+  .stats,
+  .coupon-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat,
+  .coupon-summary-item {
+    padding: 12px 10px;
+  }
+
+  .stat .num,
+  .coupon-summary-num {
+    font-size: var(--text-lg);
+  }
+
+  th, td {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .page > h2 {
+    font-size: var(--text-md);
+  }
+
+  .modal {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 20px 16px;
+  }
+
+  .role-tabs {
+    gap: 4px;
+  }
+
+  .role-tab {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  #tab-emp .icon::before,
+  #tab-adm .icon::before {
+    display: none;
+  }
+
+  .search-bar input {
+    width: 100%;
+  }
+
+  .emp-quick-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   LANDSCAPE MOBILE (max-height: 500px)
+   ════════════════════════════════════════════════════════════ */
+@media (max-height: 500px) and (orientation: landscape) {
+  #login-screen {
+    align-items: flex-start;
+    padding-top: 20px;
+    overflow-y: auto;
+  }
+
+  .login-card {
+    margin: 20px auto;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   HIGH DPI / RETINA
+   ════════════════════════════════════════════════════════════ */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .coupon-thumb,
+  .gen-card {
+    image-rendering: -webkit-optimize-contrast;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .page,
+  .toast,
+  .modal,
+  .login-card,
+  .login-err {
+    animation: none !important;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   PRINT STYLES
+   ════════════════════════════════════════════════════════════ */
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  header,
+  nav,
+  .btn,
+  .modal-bg,
+  .pagination,
+  .theme-toggle,
+  .toast-container,
+  .login-security-badges {
+    display: none !important;
+  }
+
+  .page {
+    display: block !important;
+    padding: 0 !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    background: #fff !important;
+  }
+
+  table {
+    font-size: 10px !important;
+  }
+
+  th, td {
+    padding: 4px 6px !important;
+  }
+
+  .coupon-thumb,
+  .gen-card {
+    max-width: 60px !important;
+  }
+}

@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════════════════════════════════
+    // HELPER FUNCTIONS
+    // ═══════════════════════════════════════════
+
+    // Check if the user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user is an admin
+    function isAdmin() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Check if the authenticated user is accessing their own document
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user is the employee who created the sale
+    function isSaleOwner() {
+      return isAuth() &&
+        resource.data.employeeId == request.auth.uid;
+    }
+
+    // Validate that the user document has required fields
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'username', 'email', 'role', 'active'])
+        && data.name is string
+        && data.username is string
+        && data.email is string
+        && data.role is string
+        && data.active is number;
+    }
+
+    // Validate that the sale document has required fields
+    function isValidSale(data) {
+      return data.keys().hasAll(['name', 'phone', 'machine', 'coupon', 'active'])
+        && data.name is string
+        && data.phone is string
+        && data.machine is string
+        && data.coupon is string
+        && data.active is number;
+    }
+
+    // Validate that the customer document has required fields
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['name', 'phone', 'active'])
+        && data.name is string
+        && data.phone is string
+        && data.active is number;
+    }
+
+    // Validate that the invoice-reservation document has required fields
+    function isValidInvoice(data) {
+      return data.keys().hasAll(['invoice', 'invoiceNorm', 'employeeId'])
+        && data.invoice is string
+        && data.invoiceNorm is string
+        && data.employeeId is string;
+    }
+
+    // ═══════════════════════════════════════════
+    // USERS COLLECTION
+    // ═══════════════════════════════════════════
+    match /users/{userId} {
+      // Admin can read all user documents
+      // Users can read their own document
+      allow read: if isAdmin() || isOwner(userId);
+
+      // Admin can create new users (employees)
+      allow create: if isAdmin() && isValidUser(request.resource.data);
+
+      // Admin can update any user
+      // Users can update their own profile, but NOT their role,
+      // active status, or module permissions — those must only
+      // ever be changed by an admin (otherwise an employee could
+      // grant themselves full module access via a direct write).
+      allow update: if isAdmin() ||
+        (isOwner(userId) &&
+         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'active', 'permissions']));
+    }
+
+    // ═══════════════════════════════════════════
+    // SALES COLLECTION
+    // ═══════════════════════════════════════════
+    match /sales/{saleId} {
+      // Admin can read all sales
+      // Employees can read sales they created
+      allow read: if isAdmin() ||
+        (isAuth() && resource.data.employeeId == request.auth.uid);
+
+      // Admin can create sales
+      // Authenticated employees can create sales
+      allow create: if isAuth() && isValidSale(request.resource.data);
+
+      // Admin can update any sale
+      // Employees can update sales they created
+      allow update: if isAdmin() ||
+        (isAuth() && resource.data.employeeId == request.auth.uid);
+    }
+
+    // ═══════════════════════════════════════════
+    // INVOICES COLLECTION
+    // ------------------------------------------------------------
+    // Doc id == normalized invoice number (trimmed/uppercased).
+    // This collection exists ONLY to guarantee invoice numbers are
+    // globally unique across every customer / employee:
+    //   - "create" is only permitted when the doc does NOT already
+    //     exist (that's how Firestore rules define "create" vs
+    //     "update"), so a second employee trying to reuse the same
+    //     invoice number gets a permission-denied error — i.e. the
+    //     reservation is enforced by the server, not just the app,
+    //     so it is safe even if two employees submit at once.
+    //   - "update" is always denied, so an existing reservation can
+    //     never be silently overwritten/reused.
+    //   - "delete" is allowed only by the reserving employee (or
+    //     admin) — used to release a reservation if the matching
+    //     sale failed to save, so the invoice number isn't wasted.
+    // ═══════════════════════════════════════════
+    match /invoices/{invoiceId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && isValidInvoice(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin() ||
+        (isAuth() && resource.data.employeeId == request.auth.uid);
+    }
+
+    // ═══════════════════════════════════════════
+    // CUSTOMERS COLLECTION
+    // ═══════════════════════════════════════════
+    match /customers/{phone} {
+      // Admin can read all customers
+      // Authenticated users can read customers
+      allow read: if isAuth();
+
+      // Admin can create/update customers
+      // Authenticated users can create/update customers
+      allow create: if isAuth() && isValidCustomer(request.resource.data);
+      allow update: if isAuth();
+    }
+
+    // ═══════════════════════════════════════════
+    // DEFAULT DENY
+    // ═══════════════════════════════════════════
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Agri World – Admin Dashboard</title>
+  <meta name="description" content="The Agri World - Admin Dashboard for Coupon Automation System">
+
+  <!-- Cache prevention -->
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/dark-mode.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Firebase: readiness gate (resolved by the module below) + SDK init -->
+  <script>window.firebaseReady = new Promise(function(r){ window.__resolveFirebaseReady = r; });</script>
+  <script type="module" src="js/firebase-init.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════ -->
+  <header>
+    <div class="brand">
+      <img class="brand-logo-header" src="assets/logo.png" alt="The Agri World">
+      <div>THE AGRI WORLD <div style="font-size:11px;opacity:.7;font-weight:400">Admin Portal</div></div>
+    </div>
+    <div class="user-info">
+      <span id="hdr-name">&mdash;</span>
+      <span class="role-badge admin-badge" id="hdr-role">Admin</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Admin navigation tabs -->
+  <nav id="nav-adm">
+    <button class="active" onclick="showPage('dashboard',this)">&#128202; Dashboard</button>
+    <button onclick="showPage('all-sales',this)">&#128203; All Sales</button>
+    <button onclick="showPage('employees',this)">&#128101; Employees</button>
+    <button onclick="showPage('access',this)">&#128272; Access Control</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DASHBOARD
+       ═══════════════════════════════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+    <h2>Dashboard</h2>
+
+    <!-- KPI Overview Row -->
+    <div class="stats" id="stats-grid">
+      <div class="stat">
+        <div class="num" id="stat-total">0</div>
+        <div class="lbl">Total Sales</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="stat-today">0</div>
+        <div class="lbl">Today's Sales</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="stat-emp">0</div>
+        <div class="lbl">Employees</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="stat-coupons">0</div>
+        <div class="lbl">Coupons Issued</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Grid: Chart + Activity -->
+    <div class="dashboard-grid dashboard-grid-2">
+      <!-- Coupon Chart Card -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Coupon Codes &mdash; Date-wise Report</div>
+            <div class="chart-subtitle">Track coupon generation over time</div>
+          </div>
+          <div class="chart-actions">
+            <button class="widget-action-btn" onclick="quickRange(7)" title="Last 7 days">7D</button>
+            <button class="widget-action-btn" onclick="quickRange(30)" title="Last 30 days">30D</button>
+          </div>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="coupon-filter-bar" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="cpn-from">From Date</label>
+            <input id="cpn-from" type="date">
+          </div>
+          <div class="field">
+            <label for="cpn-to">To Date</label>
+            <input id="cpn-to" type="date">
+          </div>
+          <div class="coupon-filter-btns">
+            <button class="btn sm outline" onclick="applyCouponFilter()">Apply</button>
+            <button class="btn sm outline" onclick="resetCouponFilter()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="coupon-summary" id="coupon-summary">
+          <div class="coupon-summary-item">
+            <div class="coupon-summary-num" id="cpn-range-total">0</div>
+            <div class="coupon-summary-lbl">Coupons in Range</div>
+          </div>
+          <div class="coupon-summary-item">
+            <div class="coupon-summary-num" id="cpn-range-sales">0</div>
+            <div class="coupon-summary-lbl">Sales in Range</div>
+          </div>
+          <div class="coupon-summary-item">
+            <div class="coupon-summary-num" id="cpn-range-claimed">0</div>
+            <div class="coupon-summary-lbl">Claimed</div>
+          </div>
+          <div class="coupon-summary-item">
+            <div class="coupon-summary-num" id="cpn-range-unclaimed">0</div>
+            <div class="coupon-summary-lbl">Not Claimed</div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div id="coupon-chart-box">
+          <canvas id="coupon-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="activity-feed">
+        <div class="activity-feed-header">
+          <div class="activity-feed-title">&#128227; Recent Activity</div>
+          <div class="activity-feed-count" id="activity-count">0 events</div>
+        </div>
+        <div id="recent-log-container">
+          <div class="empty-state" id="recent-empty">
+            <div class="empty-state-icon">&#128230;</div>
+            <div class="empty-state-title">No recent activity</div>
+            <div class="empty-state-desc">Sales will appear here as employees create them.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       ALL SALES
+       ═══════════════════════════════════════════════════════ -->
+  <div class="page" id="page-all-sales">
+    <div class="page-header">
+      <h2>All Sales</h2>
+      <div class="page-actions">
+        <button class="btn sm outline" onclick="loadAllSales()">&#128260; Refresh</button>
+        <button class="btn sm blue" onclick="exportCSV()">&#128229; Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Toolbar -->
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-input-wrap">
+            <input id="search-sales" type="text" placeholder="Search name / coupon / phone..." oninput="handleSearchInput()">
+          </div>
+          <select id="filter-emp" class="filter-select" onchange="renderSalesTable()">
+            <option value="">All Employees</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <span id="all-count" style="font-size:12px;color:var(--text-muted);">&mdash;</span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date &amp; Time</th>
+              <th>Employee</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Machine</th>
+              <th>Invoice</th>
+              <th>Coupon 1</th>
+              <th>Status 1</th>
+              <th>Coupon 2</th>
+              <th>Status 2</th>
+              <th>Coupon 3</th>
+              <th>Status 3</th>
+              <th>Coupon 4</th>
+              <th>Status 4</th>
+              <th>Coupon Image</th>
+              <th>WhatsApp</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="all-log"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div id="sales-pagination"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       EMPLOYEES
+       ═══════════════════════════════════════════════════════ -->
+  <div class="page" id="page-employees">
+    <h2>Employee Management</h2>
+
+    <!-- Add Employee Card -->
+    <div class="card emp-form-card">
+      <div class="card-title">&#10133; Add New Employee</div>
+      <div class="alert ok" id="emp-ok" style="display:none;"></div>
+      <div class="alert err" id="emp-err" style="display:none;"></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="e-name">Full Name</label>
+          <input id="e-name" type="text" placeholder="e.g., Rajan K" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="e-user">Username</label>
+          <input id="e-user" type="text" placeholder="e.g., rajan01" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="e-pass">Password</label>
+          <input id="e-pass" type="password" placeholder="Min 6 characters" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="e-phone">Phone</label>
+          <input id="e-phone" type="tel" placeholder="Optional">
+        </div>
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="addEmployee()">Add Employee</button>
+    </div>
+
+    <!-- Employee List Card -->
+    <div class="card">
+      <div class="card-title">&#128101; All Employees</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Phone</th>
+              <th>Sales</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="emp-list"></tbody>
+        </table>
+      </div>
+      <div id="emp-pagination"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       EMPLOYEE ACCESS MANAGEMENT
+       ═══════════════════════════════════════════════════════ -->
+  <div class="page" id="page-access">
+    <h2>Employee Access Management</h2>
+    <div class="card">
+      <div class="card-title">&#128101; Select Employee</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="access-emp-select">Employee</label>
+          <select id="access-emp-select" onchange="loadAccessForSelectedEmployee()">
+            <option value="">&mdash; Select an employee &mdash;</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="access-perms-card" style="display:none">
+      <div class="card-title">&#128272; Module Permissions for <span id="access-emp-name">&mdash;</span></div>
+      <div class="alert ok" id="access-ok" style="display:none;"></div>
+      <div id="access-checklist" class="access-checklist"></div>
+      <button class="btn" style="margin-top:14px" onclick="saveEmployeeAccess()">Save Permissions</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MODALS
+       ═══════════════════════════════════════════════════════ -->
+
+  <!-- Edit Sale -->
+  <div class="modal-bg" id="edit-modal">
+    <div class="modal">
+      <h3>&#9998; Edit Sale Record</h3>
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="field">
+          <label for="edit-name">Customer Name</label>
+          <input id="edit-name" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-phone">Phone</label>
+          <input id="edit-phone" type="tel">
+        </div>
+        <div class="field full">
+          <label for="edit-machine">Machine</label>
+          <input id="edit-machine" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-coupon1">Coupon 1</label>
+          <input id="edit-coupon1" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-coupon2">Coupon 2</label>
+          <input id="edit-coupon2" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-coupon3">Coupon 3</label>
+          <input id="edit-coupon3" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-coupon4">Coupon 4</label>
+          <input id="edit-coupon4" type="text">
+        </div>
+        <div class="field full">
+          <label>Claim Status (per coupon)</label>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+            <select id="edit-status1"><option value="Not Claim">Coupon 1: Not Claim</option><option value="Claim">Coupon 1: Claim</option></select>
+            <select id="edit-status2"><option value="Not Claim">Coupon 2: Not Claim</option><option value="Claim">Coupon 2: Claim</option></select>
+            <select id="edit-status3"><option value="Not Claim">Coupon 3: Not Claim</option><option value="Claim">Coupon 3: Claim</option></select>
+            <select id="edit-status4"><option value="Not Claim">Coupon 4: Not Claim</option><option value="Claim">Coupon 4: Claim</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn outline" onclick="closeModal('edit-modal')">Cancel</button>
+        <button class="btn" onclick="saveEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Employee -->
+  <div class="modal-bg" id="edit-emp-modal">
+    <div class="modal">
+      <h3>&#9998; Edit Employee</h3>
+      <input type="hidden" id="ee-id">
+      <div class="form-grid">
+        <div class="field">
+          <label for="ee-name">Full Name</label>
+          <input id="ee-name" type="text">
+        </div>
+        <div class="field">
+          <label for="ee-user">Username</label>
+          <input id="ee-user" type="text">
+        </div>
+        <div class="field">
+          <label for="ee-pass">New Password <span style="font-weight:400;text-transform:none">(blank = no change)</span></label>
+          <input id="ee-pass" type="password" placeholder="Leave blank to keep current">
+        </div>
+        <div class="field">
+          <label for="ee-phone">Phone</label>
+          <input id="ee-phone" type="tel">
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn outline" onclick="closeModal('edit-emp-modal')">Cancel</button>
+        <button class="btn" onclick="saveEmpEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-bg" id="del-modal">
+    <div class="modal">
+      <h3>&#128465;&#65039; Confirm Delete</h3>
+      <p id="del-msg" style="font-size:14px;color:var(--text-secondary);margin-bottom:8px"></p>
+      <p style="font-size:13px;color:var(--danger)">This action cannot be undone.</p>
+      <div class="modal-btns">
+        <button class="btn outline" onclick="closeModal('del-modal')">Cancel</button>
+        <button class="btn red" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS  (order matters)
+       ═══════════════════════════════════════════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <script>
+    if (typeof Chart === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"><\/script>');
+    }
+  </script>
+  <script src="js/toast.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/pagination.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/back-button-guard.js"></script>
+  <script src="js/admin-dashboard.js"></script>
+
+  <script>
+  // Theme toggle initialization for admin
+  document.addEventListener('DOMContentLoaded', function() {
+    // Sync theme toggle with current theme
+    var currentTheme = window.Theme ? window.Theme.get() : 'light';
+    var toggleBtn = document.getElementById('theme-toggle');
+    if (toggleBtn) {
+      toggleBtn.textContent = currentTheme === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19';
+      toggleBtn.addEventListener('click', function() {
+        if (window.Theme) window.Theme.toggle();
+      });
+    }
+  });
+
+  // Logout handler with toast and back-button guard
+  function doLogout() {
+    toast.info('Logging out...');
+    if (window.BackButtonGuard) window.BackButtonGuard.markLoggedOut();
+    setTimeout(function() {
+      logout();
+    }, 300);
+  }
+
+  // Search debounce
+  var _searchTimeout;
+  function handleSearchInput() {
+    clearTimeout(_searchTimeout);
+    _searchTimeout = setTimeout(renderSalesTable, 300);
+  }
+  </script>
+</body>
+</html>

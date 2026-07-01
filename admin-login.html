@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Agri World – Login</title>
+  <meta name="description" content="The Agri World - Coupon Automation System Login">
+
+  <!-- Cache prevention for protected pages -->
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- Preconnect to Google Fonts and Firebase CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/dark-mode.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Firebase readiness gate (resolved by the module below) + SDK init -->
+  <script>window.firebaseReady = new Promise(function(r){ window.__resolveFirebaseReady = r; });</script>
+  <script type="module" src="js/firebase-init.js"></script>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Animated Particles Background -->
+  <div class="login-particles" id="login-particles"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       LOGIN SCREEN
+       ═══════════════════════════════════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-card">
+
+      <!-- Brand / Header -->
+      <div class="login-header">
+        <img class="brand-logo" src="assets/logo.png" alt="The Agri World">
+        <p class="subtitle">Coupon Automation System</p>
+      </div>
+
+      <!-- Role selector -->
+      <div class="role-tabs">
+        <div class="role-tab active" id="tab-emp" onclick="selectRole('employee')" role="tab" aria-selected="true" tabindex="0">
+          <span class="icon"></span>Employee
+        </div>
+        <div class="role-tab" id="tab-adm" onclick="selectRole('admin')" role="tab" aria-selected="false" tabindex="0">
+          <span class="icon"></span>Admin
+        </div>
+      </div>
+
+      <!-- Error banner (shown by JS on bad login) -->
+      <div class="login-err" id="login-err" role="alert" aria-live="assertive"></div>
+
+      <!-- Credentials -->
+      <div class="login-field">
+        <label for="l-user">Username</label>
+        <input id="l-user" type="text" placeholder="Enter username" autocomplete="username" required>
+      </div>
+      <div class="login-field" style="position:relative;">
+        <label for="l-pass">Password</label>
+        <input id="l-pass" type="password" placeholder="Enter password" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')doLogin()" required>
+        <button type="button" class="toggle-pass" id="toggle-pass" onclick="togglePassword()" aria-label="Show password">
+          &#128065;
+        </button>
+      </div>
+
+      <!-- Remember me -->
+      <div class="login-remember">
+        <label>
+          <input type="checkbox" id="remember-me" checked>
+          <span>Remember me</span>
+        </label>
+      </div>
+
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Login</button>
+
+      <!-- Security badges -->
+      <div class="login-security-badges">
+        <div class="badge">&#128274; Secure</div>
+        <div class="badge">&#9889; Firebase</div>
+        <div class="badge">&#127941; Trusted</div>
+      </div>
+
+      <p style="text-align:center;font-size:11px;color:#bbb;margin-top:16px;line-height:1.6">
+        THE AGRI WORLD IS CHANGING.<br>
+        FARMERS TRUST IS HERE TO HELP YOU ADAPT AND THRIVE.
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      &copy; 2026 The Agri World. All rights reserved.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS  (order matters)
+       ═══════════════════════════════════════════════════════ -->
+  <script src="js/toast.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/pagination.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/back-button-guard.js"></script>
+  <script src="js/admin-login.js"></script>
+
+  <script>
+  // Initialize particles animation
+  (function() {
+    var container = document.getElementById('login-particles');
+    if (!container) return;
+    for (var i = 0; i < 20; i++) {
+      var span = document.createElement('span');
+      span.style.left = Math.random() * 100 + '%';
+      span.style.animationDuration = (6 + Math.random() * 10) + 's';
+      span.style.animationDelay = (Math.random() * 8) + 's';
+      span.style.width = (4 + Math.random() * 6) + 'px';
+      span.style.height = span.style.width;
+      span.style.opacity = 0.15 + Math.random() * 0.2;
+      container.appendChild(span);
+    }
+  })();
+
+  // Password visibility toggle
+  function togglePassword() {
+    var input = document.getElementById('l-pass');
+    var btn = document.getElementById('toggle-pass');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.innerHTML = '&#128064;';
+      btn.setAttribute('aria-label', 'Hide password');
+    } else {
+      input.type = 'password';
+      btn.innerHTML = '&#128065;';
+      btn.setAttribute('aria-label', 'Show password');
+    }
+  }
+  </script>
+</body>
+</html>
